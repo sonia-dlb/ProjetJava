@@ -20,7 +20,24 @@ public class PrestationExpress extends Prestation {
     }
     @Override
     public String toString(){
-        return super.toString() + " Prestation Express, repassage : "+repassage;
+        return super.toString() + " Express, repassage : "+repassage;
     }
+    
+    //le client choisi s'il veut un repassage
+    @Override
+    public double nettoyage(double[][]tabTarifs){
+        double prix=super.nettoyage(tabTarifs);
+        if (repassage){
+         if (getCategorie() == 'A'){
+       prix += tabTarifs[3][0];
+       } else if(getCategorie()=='B'){
+           prix += tabTarifs[3][1];
+       }else if (getCategorie() == 'C'){
+           prix += tabTarifs[3][2];
+            }
+        }
+       return prix;
+    }
+    
 }
 

@@ -6,7 +6,7 @@
  */
 
 package tppressing;
-import java.util.Arrays;
+import java.time.LocalDateTime;
 /**
  *
  * @author sonia
@@ -47,12 +47,14 @@ public class Etablissement {
             }
             System.out.println();
         }
-        
-        //affiche la liste des clients
-        System.out.println("Liste des clients (" + this.nbreClients + ")");
-        for (int i = 0; i < this.nbreClients; i++) {
-            System.out.println(this.tabClients[i].toString());
-        }
+    System.out.println(" ");
+
+    // afficher les depots
+    System.out.println("Liste des dépôts (" + this.nbreDepots + ")");
+    for (int i = 0; i < this.nbreDepots; i++) {
+        System.out.println(this.tabDepots[i].toString());
+    }
+       
     }
     
    /*méthode qui permet d’ajouter un client au tableau des clients de l’établissement,
@@ -108,5 +110,50 @@ public class Etablissement {
     return null; //le client n'a pas été trouvé
     
     }
+    
+    // //méthode qui permet d’ajouter un dépôt pour une prestation express
+    public double ajouter (Client client, char categorie, boolean repassage){
+        if(this.nbreClients>=MAX_DEPOTS){ //le nbre de depots max est atteint
+            return -1;
+        } 
+        Prestation prest = new PrestationExpress(categorie, repassage);
+        double prix = prest.nettoyage(this.tabTarifs);
+        
+        Depot nvDepot= new Depot(this.nbreDepots +1,client,prest,prix,LocalDateTime.now());
+        this.tabDepots[this.nbreDepots] = nvDepot;
+        this.nbreDepots++;
+    
+    return prix;
+    }
+    
+    //méthode qui permet d’ajouter un dépôt pour une prestation standard
+    public double ajouter (Client client, char categorie){
+        if(this.nbreClients>=MAX_DEPOTS){ //le nbre de depots max est atteint
+            return -1;
+    }
+        Prestation prest = new PrestationStandard(categorie);
+        double prix = prest.nettoyage(this.tabTarifs);
+        
+        Depot nvDepot= new Depot(this.nbreDepots +1,client,prest,prix,LocalDateTime.now());
+        this.tabDepots[this.nbreDepots] = nvDepot;
+        this.nbreDepots++;
+    
+    return prix;
+    } 
+    
+    //méthode qui permet d’ajouter un dépôt pour une prestation intensive
+    public double ajouter (Client client, char categorie, int typeTache){
+        if(this.nbreClients>=MAX_DEPOTS){ //le nbre de depots max est atteint
+            return -1;
+    }
+        Prestation prest = new PrestationIntensive(categorie, typeTache);
+        double prix = prest.nettoyage(this.tabTarifs);
+        
+        Depot nvDepot= new Depot(this.nbreDepots +1,client,prest,prix,LocalDateTime.now());
+        this.tabDepots[this.nbreDepots] = nvDepot;
+        this.nbreDepots++;
+    
+    return prix;
+    } 
 }
 

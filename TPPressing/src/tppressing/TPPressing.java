@@ -13,25 +13,8 @@ import java.time.LocalDateTime;
 public class TPPressing {
 
     public static void main(String[] args) {
-        Client ceClient = new Client("Sonia","789");
-        System.out.println(ceClient);
-        
-        Prestation choix= new Prestation ('A');
-        System.out.println(choix);
-      
-        PrestationExpress express = new PrestationExpress('A',true);
-        System.out.println(express);
-        
-        PrestationStandard standard = new PrestationStandard('A');
-        System.out.println(standard);
-        
-        PrestationIntensive intensive = new PrestationIntensive('A',3);
-        System.out.println(intensive);
-        
-        LocalDateTime maintenant= LocalDateTime.now();
-        Depot depot = new Depot (1,ceClient,choix,12,maintenant);
-        System.out.println(depot);
-        
+    
+        //le tableau des tarifs
         double[][] tabTarifs = {
             {8,12,14},
             {4,4.2,4.4},
@@ -40,17 +23,25 @@ public class TPPressing {
         };
         
         Etablissement etablissement=new Etablissement("Pressing", tabTarifs);
-        etablissement.afficher();
         
-    Client ajout= new Client ("Sonia", "345");
-    Client nouveau= new Client ("Jules", "1489");
+    Client client1=etablissement.ajouter("Sonia", "345");
+    /*etablissement.ajouter("Jules", "1489");
+    etablissement.afficher();
         
-      Client clientTrouve = etablissement.rechercher("Sonia","345");
+    Client clientTrouve = etablissement.rechercher("Sonia","345");
         if (clientTrouve != null) {
     System.out.println("Client trouvé : " + clientTrouve.toString());
         } else {
     System.out.println("Client introuvable.");
-}
+}*/
+       
+//calcul du prix prestation Standard (Catégorie B)
+double prixStandard = etablissement.ajouter(client1, 'B');
+System.out.println("Prix Prestation Standard (Cat. B) : " + prixStandard + " €");
+
+etablissement.afficher();
+        
+        
     }
     
 }
