@@ -28,6 +28,6 @@ public class Depot {
     
      @Override
     public String toString(){
-        return "numéro du dépot : "+num+", client : "+client+", prestation : "+prest+", prix : "+prix+", date du dépot : "+dateD;
+        return "numéro du dépot : "+num+" "+client+", prestation : "+prest+", prix : "+prix+" €, date du dépot : "+dateD;
     }
 }

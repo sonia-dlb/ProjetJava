@@ -47,4 +47,18 @@ public class Client {
     return "Client : "+this.nom+", téléphone : "+this.tel;
     }
     
+    //méthode qui permet de comparer deux clients
+    public boolean placerApres (Client autre){ 
+        int compNom = this.nom.compareTo(autre.nom);
+        if (compNom>0){
+            return true;
+        }else if (compNom == 0){
+            return this.tel.compareTo(autre.tel)>0;
+        }
+        return false;
+    }
+    
+    public boolean Egal (String nom,String tel){
+        return this.nom.equals(nom)&& this.tel.equals(tel);
+    }
 }
