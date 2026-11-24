@@ -28,6 +28,12 @@ public class Depot {
     
      @Override
     public String toString(){
-        return "numéro du dépot : "+num+" "+client+", prestation : "+prest+", prix : "+prix+" €, date du dépot : "+dateD;
+        return "numéro du dépot : "+num+", "+client+", prestation : "+prest+", prix : "+prix+" €, date du dépot : "+dateD;
     }
+    
+    //méthode qui permet d’enregistrer les jour et heure de récupération du vêtement
+    public void retirer(){
+        this.dateR=LocalDateTime.now();
+    }
+    
 }

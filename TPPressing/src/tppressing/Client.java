@@ -6,7 +6,6 @@
  */
 package tppressing;
 
-import java.util.Scanner;
 /**
  *
  * @author sonia
@@ -16,27 +15,14 @@ public class Client {
     private String nom; //nom du client
     private String tel; //numéro de téléphone
     private String email; //adresse mail
-    private Scanner sc;
     
 //Constructeurs
-    public Client (String nom, String tel){ //constructeur qui permet de créer un client en donnant un nom et un numéro de tel
-       /* sc=new Scanner (System.in);
-        System.out.println("Quel est votre nom ?");
-        this.nom = sc.nextLine(); 
-        System.out.println("Quel est votre numéro de téléphone ?");
-        this.tel = sc.nextLine();*/
+    public Client (String nom, String tel){ //constructeur qui permet de créer un client en donnant un nom et un numéro de tel   
        this.nom=nom;
        this.tel=tel;
     } 
     
     public Client (String nom, String tel, String email){ //constructeur qui permet de créer un client en donnant en plus une adresse électronique, lorsqu’elle est renseignée
-        /*sc=new Scanner (System.in);
-        System.out.println("Quel est votre nom ?");
-        this.nom = sc.nextLine(); 
-        System.out.println("Quel est votre numéro de téléphone ?");
-        this.tel = sc.nextLine();
-        System.out.println("Quell est votre adresse mail ?");
-        this.email = sc.nextLine();*/
         this.nom=nom;
         this.tel=tel;
         this.email=email;
@@ -60,5 +46,14 @@ public class Client {
     
     public boolean Egal (String nom,String tel){
         return this.nom.equals(nom)&& this.tel.equals(tel);
+    }
+    
+    //méthode qui retourne sous forme d’une chaîne de caractères les informations
+    public String versFichier(){
+        String ch = nom+":"+tel;
+        if (email!=null || !email.equals("")){
+            ch+=":"+email;
+        }
+        return ch;
     }
 }
