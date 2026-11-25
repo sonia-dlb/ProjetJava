@@ -6,6 +6,7 @@
  */
 package tppressing;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 /**
  *
  * @author sonia
@@ -31,9 +32,34 @@ public class Depot {
         return "numéro du dépot : "+num+", "+client+", prestation : "+prest+", prix : "+prix+" €, date du dépot : "+dateD;
     }
     
+    public boolean Date (LocalDate d){
+        return this.dateD.toLocalDate().equals(d);
+    }
+    
+    public boolean Egal (String nom, String tel, LocalDate dateDeb, LocalDate dateFin){
+        LocalDate dateD=this.dateD.toLocalDate();
+        boolean Periode = (dateD.equals(dateDeb) || dateD.isAfter(dateDeb))&& (dateD.equals(dateFin) || dateD.isBefore(dateDeb));
+        return this.client.Egal(nom,tel)&& Periode;
+    }
+            
+            
     //méthode qui permet d’enregistrer les jour et heure de récupération du vêtement
     public void retirer(){
         this.dateR=LocalDateTime.now();
     }
     
+    public boolean enAttente (Client cl){
+        return this.client.equals(cl)&& this.dateR==null;
+    }
+    
+     //méthode qui retourne sous forme d’une chaîne de caractères les informations
+    public String versFichier(){
+        String ch = num+" : "+dateD;
+        if (dateR!=null){
+            ch+=" : "+dateR;
+        }
+        ch+= System.lineSeparator() + client.versFichier();
+        ch+= System.lineSeparator() + prest.versFichier()+prix;
+        return ch;
+    }
 }

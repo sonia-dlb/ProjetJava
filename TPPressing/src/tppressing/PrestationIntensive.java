@@ -39,5 +39,9 @@ public class PrestationIntensive extends PrestationStandard{
     return prix*(1+MAJORATIONS[this.typeTache-1]); //-1 car les taches sont de 1 à 4 et le tableau de 0 à 3
   }
     
-    
+    @Override
+    public String versFichier(){
+        String ch=super.versFichier()+ " : "+typeTache;
+        return ch;
+    }
 }

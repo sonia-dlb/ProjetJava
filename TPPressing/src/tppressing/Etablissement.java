@@ -6,8 +6,11 @@
  */
 
 package tppressing;
+import java.io.BufferedReader;
+import java.time.LocalDate;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Scanner;
 /**
@@ -23,7 +26,8 @@ public class Etablissement {
     private double[][]tabTarifs;
     private static final int MAX_CLIENTS = 3;
     private static final int MAX_DEPOTS = 6;
-    /*private static final String FICH_DEPOTS= ;*/
+    private static final String FICH_CLIENTS="FichierClients.txt";
+    private static final String FICH_DEPOTS="FichierDépots.txt";
     
     
     public Etablissement (String nom, double[][]tabTarifs){
@@ -52,14 +56,14 @@ public class Etablissement {
             System.out.println();
         }
     System.out.println(" ");
-
-    // afficher les depots
-    System.out.println("Liste des dépôts (" + this.nbreDepots + ")");
-    for (int i = 0; i < this.nbreDepots; i++) {
-        System.out.println(this.tabDepots[i].toString());
+    for (int i = 0; i < this.nbreClients; i++) {
+        
+        System.out.println(this.tabClients[i]);
+            }
+         
     }
        
-    }
+    
     
    /*méthode qui permet d’ajouter un client au tableau des clients de l’établissement,
    en donnant son nom et son numéro de téléphone*/
@@ -225,41 +229,94 @@ public class Etablissement {
        
        System.out.println("Dépots en attente pour "+nom+" : ");
        for (int i =0; i<this.nbreDepots;i++){
-           if(tabDepots[i].Client.equals(client)&& this.tabDepots[i].dateR=null);
+           if(tabDepots[i].enAttente(client));
+           System.out.println("Dépôt n°"+tabDepots[0]);
        }
     }
     
-   /* //méthode qui permet de sauvegarder dans un fichier texte les informations contenues dans le tableau des clients
-    public void versFichierClients()throwsIoException{
-        FileWriter fw = new FileWriter(FICH_CLIENT);
+    
+     // afficher la liste des depots à une date donnée
+    public void lister (LocalDate dateD){
+    System.out.println("--- Liste des dépôts du "+dateD+" ---");
+    for (int i = 0; i < this.nbreDepots; i++) {
+        if (this.tabDepots[i].Date(dateD)){
+        System.out.println(this.tabDepots[i].toString());
+            }
+         }
+    }
+    
+//méthode qui affiche la liste de tous les dépôts effectués par un client entre deux dates données (incluses).
+   public void lister(String nom, String tel, LocalDate dateDeb, LocalDate dateFin){
+   System.out.println("--- Liste des dépôts de "+nom+" dans la période du "+dateDeb+" au "+dateFin+" ---");
+   for (int i = 0; i < this.nbreDepots; i++) {
+       if (this.tabDepots[i].Egal(nom,tel,dateDeb,dateFin)){
+            System.out.println(this.tabDepots[i].toString());
+       }
+    } 
+   } 
+    
+    
+    
+ //méthode qui permet de sauvegarder dans un fichier texte les informations contenues dans le tableau des clients
+    public void versFichierClients() throws IOException{
+        FileWriter fw = new FileWriter(FICH_CLIENTS);
         for (int i = 0;i<nbreClients;i++){
             String chaine = tabClients[i].versFichier();
-                fw.write(chaine+System.lineSeparator);
+                fw.write(chaine+System.lineSeparator());
         }
         fw.close();
     }
     
-    
-    public void depuisFivhier()throwsIOExceptions{
-        FileReader fr = new FileReader(FICH_CLIENT);  
-        BufferReader br = new BufferReader (fr);
-        String ligne = br.readline();
+        
+    //méthode qui permet de charger le tableau des clients à partir d’un fichier texte
+    public void depuisFichierClients() throws IOException {
+        FileReader fr = new FileReader(FICH_CLIENTS);  
+        BufferedReader br = new BufferedReader (fr);
+        String ligne = br.readLine();
         nbreClients=0;
     
         while (ligne != null){
-            String[]infos=ligne.Split(":");
+            String[]info=ligne.split(" : ");
             Client cl = null;
-            if(infos.length == 3)
-                cl = new Client(info[0],info[1],info[0]);
+            if(info.length == 3)
+                cl = new Client(info[0],info[1],info[2]);
             else
                 cl = new Client(info[0],info[1]);
     
             tabClients[nbreClients]=cl;
             nbreClients++;
-            ligne = br.redline();
+            ligne = br.readLine();
         }
     fr.close();
         
-    }*/
+    }
+    
+  //méthode qui permet de sauvegarder dans un fichier texte les informations contenues dans le tableau des dépots
+    public void versFichierDepots() throws IOException{
+        FileWriter fw = new FileWriter(FICH_DEPOTS);
+        for (int i = 0;i<nbreDepots;i++){
+            String chaine = tabDepots[i].versFichier();
+                fw.write(chaine+System.lineSeparator());
+        }
+        fw.close();
+    }  
+    
+    //méthode qui permet de charger le tableau des clients à partir d’un fichier texte
+    public void depuisFichierDepots() throws IOException {
+        FileReader fr = new FileReader(FICH_DEPOTS);  
+        BufferedReader br = new BufferedReader (fr);
+        String ligne = br.readLine();
+        nbreDepots=0;
+    
+        while (ligne != null){
+            String[]info=ligne.split(" : ");
+            
+    
+            tabDepots[nbreDepots]=dp;
+            nbreDepots++;
+            ligne = br.readLine();
+        }
+    fr.close();
+    }
 }
 

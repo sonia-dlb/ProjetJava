@@ -50,9 +50,9 @@ public class Client {
     
     //méthode qui retourne sous forme d’une chaîne de caractères les informations
     public String versFichier(){
-        String ch = nom+":"+tel;
-        if (email!=null || !email.equals("")){
-            ch+=":"+email;
+        String ch = nom+" : "+tel;
+        if (email!=null){
+            ch+=" : "+email;
         }
         return ch;
     }

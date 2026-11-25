@@ -39,5 +39,11 @@ public class PrestationExpress extends Prestation {
        return prix;
     }
     
+    @Override
+    public String versFichier(){
+        String ch = super.versFichier()+" : "+repassage;
+        
+        return ch;
+    }
 }
 
