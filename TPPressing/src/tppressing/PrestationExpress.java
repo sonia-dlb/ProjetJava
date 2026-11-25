@@ -23,6 +23,16 @@ public class PrestationExpress extends Prestation {
         return super.toString() + " Express, repassage : "+repassage;
     }
     
+    @Override
+    public double repassage(double[][]tabTarifs){
+        return 0;
+    }
+    
+    @Override
+    public double detachage(double[][]tabTarifs){
+        return 0;
+    }
+    
     //le client choisi s'il veut un repassage
     @Override
     public double nettoyage(double[][]tabTarifs){
@@ -42,7 +52,6 @@ public class PrestationExpress extends Prestation {
     @Override
     public String versFichier(){
         String ch = super.versFichier()+" : "+repassage;
-        
         return ch;
     }
 }

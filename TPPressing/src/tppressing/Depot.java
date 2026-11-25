@@ -32,7 +32,7 @@ public class Depot {
         return "numéro du dépot : "+num+", "+client+", prestation : "+prest+", prix : "+prix+" €, date du dépot : "+dateD;
     }
     
-    public boolean Date (LocalDate d){
+    public boolean Egal (LocalDate d){
         return this.dateD.toLocalDate().equals(d);
     }
     
@@ -42,7 +42,11 @@ public class Depot {
         return this.client.Egal(nom,tel)&& Periode;
     }
             
-            
+       
+    public void DateR(LocalDateTime dateR){
+        this.dateR = dateR;
+    }
+    
     //méthode qui permet d’enregistrer les jour et heure de récupération du vêtement
     public void retirer(){
         this.dateR=LocalDateTime.now();

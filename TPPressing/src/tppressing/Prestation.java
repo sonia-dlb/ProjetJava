@@ -9,12 +9,12 @@ package tppressing;
  *
  * @author sonia
  */
-public class Prestation {
+public abstract class Prestation {
 // attributs
     private char categorie; //catégorie du vêtement
 
     
-  //Constructeur
+  //Constructeur jamais abstrait
     public Prestation(char categorie){
        
       this.categorie=categorie;
@@ -25,11 +25,13 @@ public class Prestation {
         return "catégorie "+categorie;
     }
     
+    //comportement pareil pour toutes les prestations, pas besoin d'abstrait
     public char getCategorie() {
     return this.categorie;
 }
   
    //méthode qui permet de calculer le prix du lavage
+    // ne peut pas être déclarée abstraite car a un corps
    public double lavage (double[][]tabTarifs){
        double prix=0;
        if (categorie == 'A'){
@@ -43,6 +45,7 @@ public class Prestation {
        }
        
    //méthode qui permet de calculer le prix du séchage
+// ne peut pas être déclarée abstraite car à un corps utile à toutes les sous-classes
    public double sechage (double[][]tabTarifs){
        double prix=0;
        if (categorie == 'A'){
@@ -54,21 +57,22 @@ public class Prestation {
        }
        return prix;
        }
-     //méthode qui permet de calculer le prix du détachage
-   public double detachage (double[][]tabTarifs){
-       return 0;
-       }
    
+    //méthode qui permet de calculer le prix du détachage
+    // abstraite car inutile ici
+   public abstract double detachage (double[][]tabTarifs);
    
-   public double repassage (double[][]tabTarifs){
-       return 0;
-       }
+   // abstraite car inutile ici
+   public abstract double repassage (double[][]tabTarifs);
+       
    
    //méthode qui permet de calculer le prix total de la prestation
+  // ne peut pas être déclarée abstraite car à un corps
    public double nettoyage (double[][]tabTarifs){
         return lavage(tabTarifs) + sechage(tabTarifs) + detachage(tabTarifs)+ repassage(tabTarifs);
     } 
    
+   // ne peut pas être déclarée abstraite car a un corps
    public String versFichier(){
        String ch = categorie+"";
        return ch;

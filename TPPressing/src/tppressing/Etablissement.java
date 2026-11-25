@@ -184,18 +184,21 @@ public class Etablissement {
      }
        
         sc=new Scanner(System.in);
+        
         System.out.println("Quelle est la catégorie du vêtement : A (léger), B (poids moyen) ou C (lourd) ?");
         char categorie=sc.next().charAt(0);
      
-      if (categorie!='A' || categorie!='B' || categorie!='C'){
+      while (categorie!='A' && categorie!='B' && categorie!='C'){
           System.out.println("Cette catégorie n'existe pas. Veuillez renseigner la catégorie du vêtement : A (léger), B (poids moyen) ou C (lourd)");      
-        }
+          categorie=sc.next().charAt(0);
+      }
       
      System.out.print("Type de prestation (1: Express, 2: Standard, 3: Intensive) : ");
      int choix = sc.nextInt();  
      
-     if (choix>3 || choix<1){
+     while (choix>3 || choix<1){
           System.out.println("Cette prestation n'existe pas. Veuillez renseigner le type de prestation (1: Express, 2: Standard, 3: Intensive) : ");
+          choix = sc.nextInt();
      }
      double prix=0;
      if(choix==1){
@@ -228,10 +231,17 @@ public class Etablissement {
        }
        
        System.out.println("Dépots en attente pour "+nom+" : ");
+       boolean aDepot = false;
        for (int i =0; i<this.nbreDepots;i++){
-           if(tabDepots[i].enAttente(client));
-           System.out.println("Dépôt n°"+tabDepots[0]);
+           if(tabDepots[i].enAttente(client)){
+           System.out.println(tabDepots[i].toString());
+           aDepot = true;
+        }
        }
+        if (!aDepot){
+            System.out.println("Aucun dépôt à retirer pour le moment.");
+        }   
+       System.out.println("");
     }
     
     
@@ -239,7 +249,7 @@ public class Etablissement {
     public void lister (LocalDate dateD){
     System.out.println("--- Liste des dépôts du "+dateD+" ---");
     for (int i = 0; i < this.nbreDepots; i++) {
-        if (this.tabDepots[i].Date(dateD)){
+        if (this.tabDepots[i].Egal(dateD)){
         System.out.println(this.tabDepots[i].toString());
             }
          }
@@ -268,7 +278,7 @@ public class Etablissement {
     }
     
         
-    //méthode qui permet de charger le tableau des clients à partir d’un fichier texte
+  //méthode qui permet de charger le tableau des clients à partir d’un fichier texte
     public void depuisFichierClients() throws IOException {
         FileReader fr = new FileReader(FICH_CLIENTS);  
         BufferedReader br = new BufferedReader (fr);
@@ -305,17 +315,64 @@ public class Etablissement {
     public void depuisFichierDepots() throws IOException {
         FileReader fr = new FileReader(FICH_DEPOTS);  
         BufferedReader br = new BufferedReader (fr);
-        String ligne = br.readLine();
+        String ligne1 = br.readLine();
         nbreDepots=0;
     
-        while (ligne != null){
-            String[]info=ligne.split(" : ");
+        //première ligne (numéro et dates)
+        while (ligne1 != null){
+            String[]info1=ligne1.split(" : ");
+            int num = Integer.parseInt(info1[0]);
+            LocalDateTime dateD = LocalDateTime.parse(info1[1]);
+            LocalDateTime dateR =null;
+            if (info1.length>2){ //si le vêtement à déja été retiré
+                dateR= LocalDateTime.parse(info1[2]);
+            }
             
-    
+            
+        // deuxième ligne (nom et tel) 
+        String ligne2 = br.readLine();
+        String[]info2=ligne2.split(" : ");
+        String nom = info2[0];
+        String tel =info2[1];
+        Client cl = rechercher(nom,tel);
+        
+        
+        //troisième ligne (prestation et prix)
+        String ligne3 = br.readLine();
+        String[]info3=ligne3.split(" : ");
+        char categorie=info3[0].charAt(0); //récupère la première lettre de la catégorie
+        
+        Prestation prest = null;
+        double prix =0;
+        
+        if (info3.length==2){ // prestation standard (categorie : prix)
+            prix=Double.parseDouble(info3[1]);
+            prest=new PrestationStandard(categorie);
+        }else if (info3.length==3){
+            String rep = info3[1]; //prestation express (categorie : repassage : prix)
+            if (rep.equals("true")|| rep.equals("False")){
+                boolean repassage = Boolean.parseBoolean(rep);
+                prix=Double.parseDouble(info3[2]);
+                prest=new PrestationExpress(categorie,repassage);
+        }else{
+                // prestation intensive (categorie : typeTache : prix)
+                int typeTache = Integer.parseInt(rep);
+                prix=Double.parseDouble(info3[2]);
+                prest=new PrestationIntensive(categorie,typeTache);       
+            }
+                
+        }
+        
+        Depot dp = new Depot(num,cl,prest,prix,dateD);
+        if(dateR!=null){ // le vêtement à déjà été retiré
+            dp.DateR(dateR);
+        }
+        
             tabDepots[nbreDepots]=dp;
             nbreDepots++;
-            ligne = br.readLine();
+            ligne1 = br.readLine(); //lit la ligne 1 suivante pour faire tourner la boucle while
         }
+    br.close();
     fr.close();
     }
 }
