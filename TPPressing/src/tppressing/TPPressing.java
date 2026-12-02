@@ -31,7 +31,7 @@ public class TPPressing {
         //initialisation de l'établissement
         Etablissement etablissement=new Etablissement("Pressing", tabTarifs);
         etablissement.depuisFichierClients();
-        etablissement.depuisFichierClients();
+        etablissement.depuisFichierDepots();
         etablissement.afficher();
      
      //  etablissement.ajouter("Sonia", "345");
@@ -84,20 +84,6 @@ public class TPPressing {
      etablissement.versFichierClients();
      etablissement.versFichierDepots();  
   
-  
-    /*    
-    Client clientTrouve = etablissement.rechercher("Sonia","345");
-        if (clientTrouve != null) {
-    System.out.println("Client trouvé : " + clientTrouve.toString());
-        } else {
-    System.out.println("Client introuvable.");
-}
-       
-//calcul du prix prestation Standard (Catégorie B)
-double prixStandard = etablissement.ajouter(client1, 'B');
-System.out.println("Prix Prestation Standard (Cat. B) : " + prixStandard + " €");
-
-etablissement.afficher();*/
         
       
     }

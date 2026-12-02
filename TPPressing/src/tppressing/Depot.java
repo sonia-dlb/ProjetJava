@@ -37,8 +37,8 @@ public class Depot {
     }
     
     public boolean Egal (String nom, String tel, LocalDate dateDeb, LocalDate dateFin){
-        LocalDate dateD=this.dateD.toLocalDate();
-        boolean Periode = (dateD.equals(dateDeb) || dateD.isAfter(dateDeb))&& (dateD.equals(dateFin) || dateD.isBefore(dateDeb));
+        LocalDate dateDepot=this.dateD.toLocalDate();
+        boolean Periode = !dateDepot.isBefore(dateDeb) && !dateDepot.isAfter(dateFin);
         return this.client.Egal(nom,tel)&& Periode;
     }
             
@@ -53,6 +53,9 @@ public class Depot {
     }
     
     public boolean enAttente (Client cl){
+        if (cl == null){
+            return false;
+        }
         return this.client.equals(cl)&& this.dateR==null;
     }
     
@@ -63,7 +66,7 @@ public class Depot {
             ch+=" : "+dateR;
         }
         ch+= System.lineSeparator() + client.versFichier();
-        ch+= System.lineSeparator() + prest.versFichier()+prix;
+        ch+= System.lineSeparator() + prest.versFichier()+" : "+prix;
         return ch;
     }
 }

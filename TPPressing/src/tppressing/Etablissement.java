@@ -24,8 +24,8 @@ public class Etablissement {
     private Client[] tabClients;
     private Depot[]tabDepots;
     private double[][]tabTarifs;
-    private static final int MAX_CLIENTS = 3;
-    private static final int MAX_DEPOTS = 6;
+    private static final int MAX_CLIENTS = 6;
+    private static final int MAX_DEPOTS = 10;
     private static final String FICH_CLIENTS="FichierClients.txt";
     private static final String FICH_DEPOTS="FichierDépots.txt";
     
@@ -164,7 +164,7 @@ public class Etablissement {
     return prix;
     }
     
-    public void deposer(){
+    public void deposer() throws IOException{
         Scanner sc=new Scanner (System.in);
         System.out.println("Quel est votre nom ?");
         String nom = sc.nextLine(); 
@@ -176,7 +176,7 @@ public class Etablissement {
         if (client == null){ //si le client n'existe pas, on le crée
             System.out.print("Nouveau client ! Entrez l'email ou appuyez sur entrée : ");
             String email = sc.nextLine();
-            if (email==null){
+            if (email.isEmpty()){
                 client = ajouter(nom,tel);               
         } else {
                 client = ajouter(nom,tel,email);
@@ -214,11 +214,11 @@ public class Etablissement {
              int typeTache=sc.nextInt();
              prix=ajouter(client,categorie,typeTache);
     }
-     
+     versFichierDepots();
       System.out.println("Le dépôt a été enregistré ! Le prix de la prestation est de "+prix+" €");
     }
     
-    public void retirer(){
+    public void retirer() throws IOException{
        Scanner sc = new Scanner(System.in);
        System.out.println("Nom du client pour le retrait");
        String nom = sc.nextLine();
@@ -228,22 +228,41 @@ public class Etablissement {
        Client client = rechercher(nom,tel);
        if (client == null) {
         System.out.println("Client introuvable.");
+        return;
        }
        
        System.out.println("Dépots en attente pour "+nom+" : ");
        boolean aDepot = false;
+       
+       int[]indices = new int[this.nbreDepots];
+       int compteurAttente=0;
+       
        for (int i =0; i<this.nbreDepots;i++){
            if(tabDepots[i].enAttente(client)){
-           System.out.println(tabDepots[i].toString());
+               compteurAttente++;
+               System.out.println(compteurAttente +" . "+tabDepots[i].toString());
+               indices[compteurAttente-1]=i;        
            aDepot = true;
         }
        }
+    
         if (!aDepot){
             System.out.println("Aucun dépôt à retirer pour le moment.");
-        }   
-       System.out.println("");
+            System.out.println("");
+        }else {
+           System.out.println("Entrez le numéro du dépôt à retirer : ");
+           int choix = sc.nextInt();
+           sc.nextLine();
+           
+           if (choix>=1 && choix<=compteurAttente){
+               int num = indices[choix-1];
+               
+              tabDepots[num].DateR(LocalDateTime.now()); 
+              versFichierDepots();
+           }
+        }      
+    System.out.println(""); 
     }
-    
     
      // afficher la liste des depots à une date donnée
     public void lister (LocalDate dateD){
@@ -257,12 +276,27 @@ public class Etablissement {
     
 //méthode qui affiche la liste de tous les dépôts effectués par un client entre deux dates données (incluses).
    public void lister(String nom, String tel, LocalDate dateDeb, LocalDate dateFin){
-   System.out.println("--- Liste des dépôts de "+nom+" dans la période du "+dateDeb+" au "+dateFin+" ---");
-   for (int i = 0; i < this.nbreDepots; i++) {
+   Client client = rechercher(nom, tel);
+    if (client == null) {
+        System.out.println("Client introuvable.");
+        return;
+    }
+    
+    System.out.println("--- Liste des dépôts de "+nom+" dans la période du "+dateDeb+" au "+dateFin+" ---");
+     boolean aDepot=false;
+     for (int i = 0; i < this.nbreDepots; i++) {
        if (this.tabDepots[i].Egal(nom,tel,dateDeb,dateFin)){
-            System.out.println(this.tabDepots[i].toString());
+            
+           System.out.println(this.tabDepots[i].toString());
+            aDepot=true;
        }
     } 
+  
+    if (!aDepot) {
+        System.out.println("Aucun dépôt trouvé pour ce client sur cette période.");
+    }
+    System.out.println(""); 
+   
    } 
     
     
@@ -311,12 +345,14 @@ public class Etablissement {
         fw.close();
     }  
     
-    //méthode qui permet de charger le tableau des clients à partir d’un fichier texte
+    //méthode qui permet de charger le tableau des dépots à partir d’un fichier texte
     public void depuisFichierDepots() throws IOException {
         FileReader fr = new FileReader(FICH_DEPOTS);  
         BufferedReader br = new BufferedReader (fr);
+     
+     this.nbreDepots = 0; // Réinitialisation
+    
         String ligne1 = br.readLine();
-        nbreDepots=0;
     
         //première ligne (numéro et dates)
         while (ligne1 != null){
@@ -332,13 +368,14 @@ public class Etablissement {
         // deuxième ligne (nom et tel) 
         String ligne2 = br.readLine();
         String[]info2=ligne2.split(" : ");
-        String nom = info2[0];
+        String nomclient = info2[0];
         String tel =info2[1];
-        Client cl = rechercher(nom,tel);
+        Client cl = rechercher(nomclient,tel);
         
         
         //troisième ligne (prestation et prix)
         String ligne3 = br.readLine();
+        if (ligne3==null)break;
         String[]info3=ligne3.split(" : ");
         char categorie=info3[0].charAt(0); //récupère la première lettre de la catégorie
         
@@ -350,7 +387,7 @@ public class Etablissement {
             prest=new PrestationStandard(categorie);
         }else if (info3.length==3){
             String rep = info3[1]; //prestation express (categorie : repassage : prix)
-            if (rep.equals("true")|| rep.equals("False")){
+            if (rep.equalsIgnoreCase("true")|| rep.equalsIgnoreCase("false")){
                 boolean repassage = Boolean.parseBoolean(rep);
                 prix=Double.parseDouble(info3[2]);
                 prest=new PrestationExpress(categorie,repassage);
@@ -371,6 +408,7 @@ public class Etablissement {
             tabDepots[nbreDepots]=dp;
             nbreDepots++;
             ligne1 = br.readLine(); //lit la ligne 1 suivante pour faire tourner la boucle while
+        
         }
     br.close();
     fr.close();
